@@ -1,0 +1,844 @@
+PAGINAS: 20
+
+===== PAGINA 1 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+1
+Prática Urna Lógica: O Enigma da Eleição de Verídia
+1. Introdução
+Desenvolvimento de um jogo de lógica e investigação com estruturas de dados, algoritmos de
+ordenação, recursão e busca em grafos.
+SUA MISSÃO
+Uma falha no sistema de auditoria da cidade de Verídia embaralhou registros, interrompeu conexões
+entre locais de votação e deixou evidências espalhadas. Você deverá construir um jogo que permita
+investigar os registros, resolver desafios lógicos e reconstruir uma trilha de auditoria consistente. O
+objetivo não é favorecer candidato algum: é verificar, por meio de regras explícitas e dados claros, se
+a apuração simulada pode ser reconstruída.
+Neste semestre, teremos um único Exercício Programa (EP), mais amplo e integrado. Em vez de
+implementar atividades isoladas, você desenvolverá um jogo de lógica com narrativa, desafios
+progressivos e um mecanismo automático capaz de explorar possibilidades e encontrar soluções.
+O projeto combina a ideia dos EP do quadrimestre passado e que estão no AVA do IPT. Lá estão o
+enunciado do EP Paciência, com sua proposta lúdica e modular; o EP Pentaminós, com uma
+modelagem de estados e a busca combinatória; o EP Puzzle – NeuroSyn, com uma narrativa por
+fases, o labirinto lógico e a comparação entre estratégias de busca.
+A proposta mantém a preocupação dos trabalhos anteriores com código modular, testes,
+documentação, demonstração e análise de desempenho.
+IMPORTANTE
+Verídia, seus locais, registros, códigos e candidatos são inteiramente fictícios. O jogo não deve usar
+nomes, imagens, slogans, partidos, números ou resultados de eleições reais. A finalidade é
+acadêmica: exercitar lógica, modelagem, estruturas de dados, algoritmos e auditoria de consistência.
+1.1. O que deverá ser construído?
+Um jogo de investigação eleitoral com desafios de lógica. O jogador recebe pistas, organiza
+registros, percorre conexões e desbloqueia etapas.
+===== PAGINA 2 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+2
+Um modo manual, no qual uma pessoa joga, toma decisões e recebe feedback sobre ações válidas
+ou inválidas.
+Um modo automático, que pode ser chamado de solver, no qual o sistema procura uma solução para
+pelo menos um desafio usando algoritmos implementados por você.
+Uma camada de visualização que mostre o estado atual do jogo: registros, fila, pilhas, listas,
+mapa/grafo, pistas encontradas e progresso.
+Um relatório técnico que explique a modelagem, as estruturas e os algoritmos, apresente testes e
+compare resultados.
+Um relatório transparente sobre o uso de IAG: o que foi solicitado, o que foi aproveitado, o que foi
+alterado e como foi validado.
+1.2. Objetivos de aprendizagem
+Modelar dados e estados de um problema computacional.
+Implementar e testar estruturas de dados lineares e não lineares.
+Aplicar recursão, ordenação e busca em um problema concreto.
+Representar relações e possibilidades por meio de grafos.
+Implementar BFS e DFS e compreender o papel de fila e pilha nessas estratégias.
+Utilizar uma árvore AVL para busca eficiente de estados ou evidências.
+Analisar corretude, complexidade, desempenho e limitações das escolhas realizadas.
+Utilizar IAG como apoio de desenvolvimento, sem transferir a ela a responsabilidade pelas decisões
+técnicas.
+2. A eleição de Verídia
+É o ano de 2042. A cidade de Verídia realizou uma eleição municipal. Ao final da apuração, uma
+falha de sincronização atingiu o sistema de auditoria.
+Nenhum registro foi necessariamente alterado, mas os dados ficaram fora de ordem, algumas
+conexões entre locais foram interrompidas e parte da trilha de processamento não pode ser
+consultada diretamente.
+A Comissão Independente de Verificação (CIV), na qual você, estudante do Mestrado Profissional de
+Computação Aplicada do IPT, faz parte, é uma entidade apartidária, contratou você e sua equipe,
+que são seus colegas de turma da disciplina Estrutura de Dados e Análise de Algoritmos, para
+desenvolver uma ferramenta lúdica de investigação.
+O sistema deverá ajudar um auditor a responder a uma pergunta simples: é possível reconstruir uma
+trilha coerente entre os registros de origem, os locais de votação e o relatório final, respeitando todas
+as regras do cenário?
+===== PAGINA 3 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+3
+2.1. Personagem e missão
+O jogador será um(a) Analista de Integridade de Dados. Sua missão é recuperar cinco selos de
+auditoria, resolver os enigmas de cada fase e chegar ao Cofre de Verificação.
+Cada selo é liberado quando o jogador demonstra que compreendeu uma regra e executou uma
+ação válida.
+2.2. Elementos do universo do jogo
+Elemento Função no jogo
+Registros de votação Dados fictícios que precisam ser organizados, conferidos e
+relacionados.
+Locais de votação Nós de um mapa de conexões entre unidades e central de
+auditoria.
+Pistas Restrições lógicas que ajudam a eliminar caminhos ou
+sequências impossíveis.
+Selos de auditoria Objetos de progresso conquistados ao resolver cada fase.
+Portas e bloqueios Acessos que só são liberados após coletar uma pista ou
+ativar um mecanismo.
+Energia / orçamento de ações Recurso opcional para limitar movimentos e comparar custos
+de solução.
+Cofre de Verificação Estado final que reúne os selos e valida a trilha completa.
+3. Regras gerais do jogo
+O jogo deverá ter no mínimo cinco fases, correspondentes às etapas descritas neste documento.
+Cada fase precisa ter um objetivo verificável, regras claras, condição de sucesso e pelo menos um
+feedback para jogadas inválidas.
+O jogador deve conseguir reiniciar uma fase sem reiniciar necessariamente todo o jogo.
+O jogo deve registrar o histórico de ações relevantes e permitir desfazer pelo menos um tipo de
+ação, usando uma pilha.
+O modo solver deve encontrar uma solução para pelo menos um desafio de busca. Você deverá
+explicar por que escolheu BFS ou DFS para aquele desafio.
+Os dados de entrada precisam ser reproduzíveis. Quando houver aleatoriedade, deve ser possível
+usar uma semente, ou seed, fixa para repetir os testes.
+A aplicação deve funcionar com uma interface textual bem organizada ou interface gráfica/web. A
+interface gráfica é opcional; a clareza da experiência é obrigatória.
+O jogo não deve depender de acesso a serviços pagos ou APIs proprietárias para funcionar.
+===== PAGINA 4 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+4
+4. Visão geral das cinco fases
+Fase Nome Desafio central Conceitos em
+destaque Produto da fase
+1 O Arquivo
+Embaralhado
+Organizar e conferir
+registros fora de
+ordem.
+Vetores,
+registros/objetos,
+aleatoriedade,
+Bubble Sort, Merge
+Sort, Quick Sort,
+testes.
+Arquivo validado
+e primeiro selo.
+2 A Central de
+Triagem
+Processar solicitações,
+desfazer ações e
+mover evidências.
+Fila, pilha, lista
+ligada, operações e
+validações.
+Trilha de
+evidências
+organizada.
+3 O Mapa das
+Seções
+Encontrar conexões
+entre locais e
+desbloquear caminhos.
+Grafos, estados,
+BFS, DFS, árvore de
+busca, recursão.
+Caminho de
+auditoria
+reconstruído.
+4 O Cofre dos
+Estados
+Evitar repetição e
+controlar configurações
+já examinadas.
+AVL, busca,
+inserção,
+balanceamento,
+chave de estado.
+Estados visitados
+indexados.
+5 A Auditoria Final
+Resolver o enigma
+completo e comparar
+estratégias.
+Integração de
+estruturas, solver,
+complexidade, testes
+e métricas.
+Relatório de
+consistência e
+final do jogo.
+A ordem é uma sugestão de progressão narrativa. Você pode desenvolver os módulos em outra
+ordem, desde que a integração final respeite os requisitos obrigatórios.
+5. Fase 1 — O Arquivo Embaralhado
+Mensagem de abertura:
+Alerta: o arquivo de registros chegou fora de ordem.
+A sequência original foi perdida.
+Antes de investigar, precisamos organizar os dados sem perder nenhum registro.
+5.1. Desafio do jogador
+O jogador recebe um conjunto de registros fictícios. Cada registro deve conter, no mínimo:
+identificador único, zona, seção, código de opção/candidato fictício, horário de processamento e
+situação do registro. Você poderá acrescentar campos, desde que explique sua utilidade.
+===== PAGINA 5 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+5
+Campo Exemplo Observação
+id_registro VR-0081 Identificador único; não pode se repetir.
+zona 03 Código da zona.
+secao 014 Código da seção.
+opcao 24 Código de opção.
+timestamp 18:42:10 Horário de registro no cenário.
+status PENDENTE Ex.: pendente, conferido, divergente.
+5.2. Requisitos de implementação
+Criar uma estrutura de dados para representar um registro (classe, struct, dicionário tipado ou
+equivalente).
+Armazenar inicialmente os registros em um vetor/array ou estrutura equivalente de acesso indexado.
+Criar uma rotina que gere ou carregue registros fictícios e outra que os embaralhe. Se utilizar
+aleatoriedade, registrar a seed utilizada.
+Implementar Bubble Sort, Merge Sort e Quick Sort para ordenar os registros por pelo menos um
+campo escolhido. Você deverá permitir escolher o algoritmo e o critério de ordenação.
+Criar testes que verifiquem se a ordenação está correta, se nenhum registro foi perdido ou duplicado
+e se a ordenação respeita o critério definido.
+Comparar tempo de execução e número de comparações/movimentações em conjuntos de
+tamanhos diferentes.
+5.3. Enigma sugerido
+A auditoria só aceita o lote quando os registros estiverem ordenados por zona, depois por seção e,
+em caso de empate, por horário. Há registros com o mesmo horário e zonas diferentes. Qual
+algoritmo e qual critério de comparação garantem a ordem solicitada?
+Você deverá transformar a pista em uma regra objetiva de comparação (chave composta). Não basta
+ordenar apenas pelo primeiro campo.
+5.4. O que o jogador vê
+Lista de registros embaralhados.
+Opção de escolher o critério de ordenação.
+Opção de executar Bubble, Merge ou Quick Sort.
+Lista final ordenada e indicação de quantos registros foram comparados/movidos.
+Mensagem de sucesso ou indicação do primeiro ponto em que a ordem está incorreta.
+===== PAGINA 6 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+6
+6. Fase 2 — A Central de Triagem
+Mensagem de abertura:
+Os registros foram organizados.
+Agora precisamos movimentar as evidências sem quebrar a sequência de processamento.
+Atenção: algumas ações podem ser desfeitas; outras obedecem à ordem de chegada.
+6.1. Desafio do jogador
+A Central de Triagem recebe eventos, mantém um histórico de ações e organiza evidências em
+sequências dinâmicas. O jogador deverá mover itens entre as estruturas conforme as regras do
+enigma.
+6.2. Requisitos obrigatórios
+Estrutura Papel no jogo Operações mínimas
+Fila (FIFO) Solicitações aguardando
+conferência.
+Enqueue, dequeue, front/peek,
+isEmpty.
+Pilha (LIFO) Histórico de ações e mecanismo de
+desfazer. Push, pop, peek/top, isEmpty.
+Lista ligada Trilha dinâmica de evidências ou
+sequência de registros.
+Inserir, remover, buscar, percorrer e
+consultar início/fim.
+Implementar as estruturas em módulos/classes próprios; não substituir a implementação por uma
+biblioteca pronta sem autorização.
+A fila deve processar os itens na ordem de chegada. A pilha deve desfazer primeiro a ação mais
+recente.
+A lista ligada deverá permitir inserir e remover elementos em posições relevantes para o jogo. Você
+deve explicar se escolheu lista simplesmente ou duplamente ligada.
+Implementar regras de movimentação entre estruturas. Uma movimentação só pode ocorrer se
+respeitar as condições do jogo.
+Exibir o estado das estruturas após cada ação importante.
+6.3. Enigma sugerido — A sequência de custódia
+O jogador recebe seis evidências E1, E2, E3, E4, E5 e E6, nessa ordem, na fila de entrada.
+A regra do desafio é montar uma lista de custódia na sequência E2 → E4 → E1 → E6.
+O jogador pode consultar o próximo item da fila, guardar temporariamente evidências em uma pilha e
+inserir evidências aceitas na lista ligada.
+Você deve definir regras explícitas para quais itens podem ser transferidos e como uma ação pode
+ser desfeita.
+===== PAGINA 7 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+7
+O enigma não deve ser resolvido por uma sequência fixa escondida no código.
+As regras precisam ser verificadas por funções que recebam a estrutura e o elemento, retornando
+verdadeiro/falso ou uma mensagem explicativa.
+6.4. Regras de validação
+Uma tentativa inválida não pode apagar ou corromper dados.
+Uma operação de remoção em estrutura vazia deve ser tratada sem falha inesperada.
+O jogo deve informar por que uma movimentação foi recusada.
+O histórico de ações deve permitir desfazer pelo menos as últimas operações válidas.
+Os testes devem cobrir estrutura vazia, um elemento, vários elementos, remoção do início/fim e
+tentativas inválidas.
+7. Fase 3 — O Mapa das Seções
+Mensagem de abertura:
+As evidências estão organizadas, mas a trilha entre os locais foi fragmentada.
+Há caminhos alternativos, conexões interrompidas e passagens que dependem de pistas já
+coletadas.
+Reconstrua a rota sem se perder no mapa.
+7.1. Modelagem do mapa como grafo
+O mapa será representado por um grafo. Cada vértice representa um local fictício, uma unidade de
+processamento ou um ponto de verificação. Cada aresta representa uma conexão possível. O grafo
+poderá ser dirigido ou não dirigido, conforme a regra escolhida e justificada por você.
+Vértice Local fictício Descrição
+A Central de Auditoria Ponto inicial.
+B Arquivo Norte Guarda registros recebidos.
+C Arquivo Sul Guarda cópias de conferência.
+D Unidade Leste Possui uma pista de
+autenticação.
+E Unidade Oeste Possui uma pista de sequência.
+F Centro de Validação Destino da trilha.
+Conexões de exemplo para o protótipo inicial: A–B, A–C, B–D, C–D, C–E, D–F e E–F.
+Você deverá criar seu próprio mapa final, com pelo menos 8 vértices e 10 conexões, incluindo ao
+menos uma bifurcação e um caminho alternativo.
+===== PAGINA 8 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+8
+7.2. Requisitos obrigatórios
+Representar o grafo por lista de adjacência ou matriz de adjacência. Explicar a escolha.
+Implementar BFS (busca em largura) utilizando fila.
+Implementar DFS (busca em profundidade) utilizando pilha ou recursão.
+Exibir a ordem de visita e o caminho encontrado, quando houver.
+Comparar BFS e DFS quanto à ordem de exploração, estados visitados e tempo de execução.
+Você deverá explicar em quais condições a BFS encontra o caminho com menor número de arestas.
+Não afirmar que ela encontra menor custo em grafos ponderados sem considerar os pesos.
+O grafo poderá ser explícito (armazenado) ou implícito (vizinhos gerados dinamicamente), desde que
+a representação seja documentada.
+7.3. Estado do jogo
+Para que o desafio não seja apenas um caminho simples, cada estado deverá considerar mais do
+que a posição atual. Utilize, no mínimo:
+MODELO MÍNIMO DE ESTADO
+Estado = (posição_atual, pistas_coletadas, portas_liberadas, energia_ou_custo)
+A posição identifica o vértice atual. As pistas e portas representam condições do cenário.
+Energia/custo pode limitar ações ou permitir comparar caminhos.
+Cada ação válida gera um novo estado e, portanto, uma transição/aresta no espaço de estados. Dois
+estados na mesma posição não são necessariamente iguais se possuírem pistas coletadas
+diferentes.
+7.4. Mecânicas de jogo
+Pistas: ao visitar determinados vértices, o jogador coleta uma evidência que altera o estado.
+Portas: algumas conexões só podem ser utilizadas quando uma pista específica foi coletada.
+Rotas alternativas: podem existir vários caminhos até o destino.
+Custo/energia: cada movimento pode consumir uma unidade ou ter custo definido por você.
+Feedback: o sistema informa se o caminho foi aceito, bloqueado ou se o jogador chegou a um
+estado já explorado.
+===== PAGINA 9 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+9
+7.5. Desafio de lógica
+A rota final precisa passar por um ponto de autenticação antes do Centro de Validação.
+A passagem pelo Arquivo Oeste só é permitida depois de coletar a pista de sequência.
+O caminho mais curto em número de conexões pode não ser válido se as condições das portas não
+forem atendidas.
+Você deverá transformar essas frases em regras formais e demonstrar, com pelo menos dois
+cenários de teste, que o solver não aceita caminhos que violem as condições.
+8. Fase 4 — O Cofre dos Estados
+Mensagem de abertura:
+O sistema está explorando caminhos repetidos.
+Para não investigar a mesma configuração indefinidamente, precisamos reconhecer estados já
+visitados.
+O cofre só abre quando a memória do sistema estiver organizada.
+8.1. Árvore AVL obrigatória
+Implementar uma árvore AVL para armazenar e consultar estados já visitados, evidências indexadas
+ou configurações do jogo. Você deverá escolher uma dessas aplicações e justificar por que a AVL é
+adequada.
+Definir uma chave única e comparável para cada estado. A chave deve representar todos os
+elementos que tornam um estado distinto.
+Implementar busca e inserção na AVL.
+Implementar as rotações necessárias para manter o balanceamento: simples à esquerda, simples à
+direita e rotações duplas.
+Exibir ou registrar a altura e o fator de balanceamento dos nós relevantes durante os testes.
+Demonstrar que estados repetidos são identificados e não são expandidos novamente pelo solver.
+Explicar a complexidade esperada de busca e inserção em função da altura da árvore.
+8.2. Enigma sugerido — O estado que parece igual
+O jogador encontra duas configurações em que o personagem está no mesmo vértice. Na primeira,
+possui a pista de autenticação; na segunda, não.
+Você deverá mostrar que essas configurações não podem receber a mesma chave de estado, pois
+permitem ações diferentes.
+O solver também deverá identificar quando duas configurações são realmente equivalentes e evitar
+duplicar sua exploração.
+===== PAGINA 10 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+10
+8.3. Evidência técnica
+O relatório deverá apresentar pelo menos uma sequência de inserções que provoque rotação AVL,
+os desenhos da árvore antes e depois da rotação, a busca por uma chave existente e a busca por
+uma chave inexistente.
+9. Fase 5 — A Auditoria Final
+Mensagem de abertura:
+Todos os selos foram recuperados.
+Agora é preciso reconstruir a trilha completa, conferir as evidências e demonstrar que o resultado do
+jogo decorre das regras e não de uma resposta pré-programada.
+9.1. O desafio final
+A fase final integra as etapas anteriores. O jogador deverá selecionar um lote de registros, organizar
+a sequência, processar evidências, percorrer o mapa e chegar ao Centro de Validação com as pistas
+necessárias.
+O jogo deverá apresentar um relatório de encerramento que indique se a trilha é consistente
+segundo as regras fictícias.
+A solução deverá ser encontrada pelo solver ou validada por ele, não apenas codificada como uma
+sequência fixa.
+O sistema deverá apresentar caminho encontrado, custo/energia consumida, quantidade de estados
+explorados e tempo de execução.
+Você deverá comparar BFS e DFS em pelo menos dois cenários de tamanho ou dificuldade
+diferentes.
+Você deverá discutir o efeito da quantidade de estados possíveis e das condições adicionais sobre o
+espaço de busca.
+Você deverá demonstrar o jogo manualmente e também executar o solver.
+9.2. Recursão e árvore de busca
+A DFS poderá ser implementada recursivamente, desde que você identifique claramente caso-base,
+chamadas recursivas e condição de retorno.
+Também deverá ser possível visualizar ou registrar a árvore de busca: cada nó representa um
+estado e cada aresta representa uma ação que levou a um novo estado.
+O relatório deve explicar como a árvore de busca cresce e por que a exploração pode se tornar
+custosa quando há muitos caminhos e estados possíveis.
+Não é necessário explorar todas as possibilidades se o objetivo do solver for encontrar uma solução;
+a decisão deve ser justificada.
+===== PAGINA 11 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+11
+9.3. Uso de ordenação na auditoria
+Além da Fase 1, você deverá utilizar ao menos um algoritmo de ordenação em uma etapa do
+relatório final para ordenar evidências, estados ou resultados de execução. A implementação de
+Bubble Sort, Merge Sort e Quick Sort deve permanecer disponível e testável no sistema.
+10. Integração dos conteúdos da disciplina
+A tabela a seguir funciona como checklist de rastreabilidade. Cada conceito precisa aparecer no
+código, ser demonstrado e ser explicado no relatório. Não basta mencionar o nome do algoritmo.
+Conteúdo Onde aparece Evidência exigida
+Vetores/arrays e
+registros/objetos Fase 1 Representação dos registros e
+testes de carga.
+Aleatoriedade e
+embaralhamento Fase 1 Rotina de embaralhamento com
+seed reproduzível.
+Bubble Sort Fase 1 Implementação, execução e
+teste.
+Merge Sort Fase 1 Implementação, execução e
+teste.
+Quick Sort Fase 1 Implementação, execução e
+teste.
+Recursão Fases 3 e 5
+DFS recursiva ou solver
+recursivo; caso-base e
+rastreamento.
+Pilha (LIFO) Fase 2 e DFS
+Implementação própria;
+histórico/desfazer e/ou DFS
+iterativa.
+Fila (FIFO) Fase 2 e BFS Implementação própria; triagem
+e BFS.
+Lista ligada Fase 2 Implementação própria;
+inserção, remoção e percurso.
+Grafos Fase 3
+Vértices, arestas,
+representação e geração de
+vizinhos.
+BFS Fases 3 e 5 Implementação, caminho e
+comparação.
+DFS Fases 3 e 5 Implementação, exploração e
+comparação.
+Árvore de busca Fase 3/5 Registro da exploração dos
+estados como árvore.
+===== PAGINA 12 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+12
+Árvore AVL Fase 4 Busca, inserção, rotações e
+controle de estados visitados.
+Testes e análise de
+complexidade Todas as fases Casos de teste, métricas e
+justificativas.
+Modularização e interface Todas as fases
+Módulos independentes e
+experiência de jogo
+demonstrável.
+REGRA DE COBERTURA
+Todos os itens da tabela são obrigatórios. Se você optar por uma implementação alternativa, deverá
+demonstrar que ela cumpre a mesma função e obter validação da professora antes da entrega.
+11. Requisitos funcionais do sistema
+ID Requisito Prioridade
+RF01 Exibir menu inicial: Jogar, Resolver,
+Instruções, Resultados e Sair. Obrigatório
+RF02 Permitir iniciar/reiniciar fase e consultar o
+estado atual. Obrigatório
+RF03 Carregar ou gerar registros fictícios
+reproduzíveis. Obrigatório
+RF04 Executar Bubble Sort, Merge Sort e Quick
+Sort por escolha do usuário. Obrigatório
+RF05 Manter fila, pilha e lista ligada com
+operações implementadas por você.
+Obrigatório
+RF06 Representar o mapa como grafo e permitir
+percorrer conexões válidas. Obrigatório
+RF07 Executar BFS e DFS, registrando ordem de
+visita e caminho. Obrigatório
+RF08 Representar estados completos e impedir
+expansão repetida de estados já visitados. Obrigatório
+RF09 Utilizar AVL para indexar estados ou
+evidências. Obrigatório
+RF10 Apresentar métricas do solver: tempo,
+estados visitados, caminho e custo. Obrigatório
+===== PAGINA 13 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+13
+RF11 Permitir ao jogador executar ações
+manualmente e receber feedback. Obrigatório
+RF12 Registrar relatório/log do uso de IAG. Obrigatório
+12. Requisitos não funcionais
+Código modular, legível, identado e documentado.
+Separação entre regras do jogo, estruturas de dados, algoritmos, interface e dados de entrada.
+Tratamento de entradas inválidas e situações de estrutura vazia.
+Reprodutibilidade dos testes, inclusive quando houver geração aleatória.
+Execução em tempo razoável para instâncias pequenas e médias, com indicação das limitações
+observadas.
+Linguagem livre: Python, Java, C++, JavaScript/TypeScript ou outra aprovada.
+Não é obrigatório utilizar banco de dados, servidor ou serviços externos.
+13. Como desenvolver — roteiro recomendado
+O projeto é amplo.
+A recomendação é construir em incrementos pequenos, testar cada módulo isoladamente e integrar
+somente depois que cada parte estiver funcionando.
+Etapa 1 — Entender e recortar o problema
+Leiam o documento inteiro.
+Definam a história, os personagens fictícios, o objetivo de cada fase e as regras do jogo.
+Não comecem pelo código.
+Etapa 2 — Especificar as regras
+Escrevam as regras como condições verificáveis: o que permite uma jogada, o que bloqueia uma
+porta, como se ganha um selo e quando o jogo termina.
+Evitem regras vagas.
+Etapa 3 — Desenhar os dados
+Definam as estruturas de Registro, Evidência, Estado, Vértice, Aresta e Resultado.
+Desenhem como os dados se relacionam.
+Etapa 4 — Criar um protótipo mínimo
+Implementem uma fase pequena com poucos registros e poucos vértices.
+===== PAGINA 14 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+14
+O objetivo é validar o fluxo completo, não produzir uma interface bonita.
+Etapa 5 — Implementar estruturas isoladamente
+Implementem e testem vetor/registro, pilha, fila, lista ligada e AVL em módulos separados.
+Cada módulo deve ter testes próprios.
+Etapa 6 — Implementar ordenações
+Implementem Bubble, Merge e Quick Sort.
+Testem listas vazias, um elemento, valores repetidos, dados já ordenados, ordem inversa e chaves
+compostas.
+Etapa 7 — Modelar o grafo e os estados
+Definam como gerar sucessores de um estado.
+Lembrem-se: posição igual não significa estado igual quando pistas, portas ou energia diferem.
+Etapa 8 — Implementar BFS e DFS
+Implementem primeiro em um grafo pequeno conhecido.
+Registrem a ordem de visita.
+Depois integrem ao mapa do jogo.
+Etapa 9 — Integrar a AVL
+Criem uma chave canônica para o estado.
+Testem busca, inserção e rotações.
+Só então conectem a AVL ao controle de estados visitados.
+Etapa 10 — Criar interface e narrativa
+Apresentem o estado do jogo com clareza.
+Adicionem textos, pistas, feedback, progresso e possibilidade de reiniciar.
+A narrativa deve ajudar a entender as regras.
+Etapa 11 — Integrar o solver
+O solver deve usar os mesmos estados e regras do modo manual.
+Não criem uma solução paralela que ignore as regras do jogo.
+===== PAGINA 15 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+15
+Etapa 12 — Testar, medir e revisar
+Executem os casos de teste, comparem algoritmos, registrem falhas e corrijam.
+Façam uma pessoa que não programou o jogo tentar jogar sem explicações orais de ninguém, nem
+mesmo de você.
+14. Como utilizar IAG — com curadoria humana
+IAG ESTÁ PERMITIDA E É BEM-VINDA
+Você pode utilizar ChatGPT, Gemini, Claude, Copilot ou outras ferramentas para discutir arquitetura,
+gerar exemplos, explicar algoritmos, sugerir testes, revisar código e apoiar a interface. Entretanto,
+você é responsável por compreender, integrar, testar e justificar tudo o que entregar. Código gerado
+por IAG não validado não será considerado evidência de aprendizagem.
+14.1. Fluxo de trabalho recomendado
+Momento Como a IAG pode ajudar O que você precisa validar
+Ideação Sugerir nomes, narrativa, fases
+e enigmas.
+A história é coerente? As regras são
+jogáveis? Há solução? É neutra e
+fictícia?
+Modelagem Sugerir estruturas de dados e
+diagramas.
+A estrutura representa todos os
+dados necessários? Há estados
+distintos que não podem ser
+confundidos?
+Implementação Gerar esqueleto de classes,
+funções ou pseudocódigo.
+Você consegue explicar cada parte?
+O código segue a linguagem e a
+arquitetura escolhidas?
+Depuração Analisar mensagens de erro e
+sugerir hipóteses.
+A correção resolve a causa? Foram
+criados testes de regressão?
+Testes Sugerir casos-limite e dados de
+teste.
+Os testes realmente cobrem as
+regras? Há casos independentes da
+IAG?
+Análise Ajudar a interpretar métricas e
+complexidade.
+Os dados medidos sustentam a
+conclusão? A análise distingue teoria
+de experimento?
+Revisão final Revisar clareza da
+documentação.
+Você revisou tecnicamente e assumiu
+a autoria das decisões?
+===== PAGINA 16 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+16
+14.2. Exemplos de prompts úteis
+Para desenhar as regras
+“Atue como designer de jogos de lógica. Proponha três enigmas para um jogo fictício de auditoria
+eleitoral. Use apenas dados inventados. Para cada enigma, descreva objetivo, regras explícitas,
+condição de vitória, ações inválidas e uma solução verificável. Não escreva código ainda.”
+Para revisar a modelagem
+“Analise este modelo de Estado: (posição, pistas_coletadas, portas_abertas, energia). Identifique
+quais informações precisam compor uma chave única para evitar confundir estados diferentes. Dê
+exemplos de estados equivalentes e não equivalentes.”
+Para estudar um algoritmo
+“Explique a BFS usando este grafo pequeno. Mostre a fila após cada etapa e a ordem de visita.
+Depois proponha dois testes que poderiam revelar um erro de implementação.”
+Para revisar ordenação
+“Analise esta implementação de Merge Sort. Não reescreva tudo imediatamente: primeiro explique o
+que o código faz, identifique possíveis falhas e proponha entradas de teste, incluindo valores
+repetidos e vetor vazio.”
+Para testar AVL
+“Proponha uma sequência curta de inserções que provoque cada tipo de rotação AVL. Para cada
+sequência, mostre a árvore antes e depois e explique o fator de balanceamento.”
+Para curadoria crítica
+“Vou fornecer uma resposta/código gerado por IAG. Faça uma revisão crítica: aponte afirmações não
+demonstradas, casos-limite ausentes, riscos de erro e testes necessários. Não presuma que a
+solução está correta.”
+14.3. O que NÃO fazer
+Não pedir “faça o EP inteiro” e entregar o resultado sem compreender o código.
+Não aceitar uma afirmação de complexidade sem relacioná-la à implementação concreta.
+Não usar um solver que devolve uma resposta fixa em vez de explorar estados.
+Não confiar que o jogo está correto só porque a IAG afirmou que está.
+Não ocultar o uso de IAG. Toda contribuição relevante deve ser registrada.
+Não inserir dados pessoais ou informações reais de eleitores, candidatos ou eleições.
+===== PAGINA 17 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+17
+14.4. Registro obrigatório de uso de IAG
+Incluam no relatório uma tabela com pelo menos cinco interações relevantes.
+Ferramenta e
+data
+Objetivo do
+prompt
+Trecho/ideia
+aproveitada
+Alterações feitas
+por você
+Como foi
+validado
+15. Testes obrigatórios
+Você deverá apresentar uma estratégia de testes que demonstre a corretude das estruturas, dos
+algoritmos e das regras do jogo. No mínimo, incluam os seguintes casos:
+Módulo Casos mínimos a testar
+Registros e vetor Vetor vazio, um registro, identificadores repetidos (deve rejeitar ou tratar),
+carga válida e seed reproduzível.
+Ordenação Já ordenado, ordem inversa, repetidos, chave composta, vetor vazio e um
+elemento. Comparar resultado dos três algoritmos.
+Pilha Vazia, um elemento, múltiplos push/pop, consulta ao topo e tentativa de
+pop vazia.
+Fila Vazia, um elemento, múltiplos enqueue/dequeue, ordem FIFO e tentativa
+de dequeue vazia.
+Lista ligada Inserção no início/meio/fim, remoção no início/meio/fim, busca, lista vazia
+e elemento inexistente.
+Grafo Vértice isolado, destino inalcançável, ciclos, caminhos alternativos e
+vizinhos repetidos.
+BFS/DFS Grafo pequeno com ordem de visita conhecida; verificar caminho e
+estados visitados.
+Estados e AVL Estados com mesma posição e pistas diferentes; chave duplicada; busca
+existente/inexistente; inserções que provoquem rotações.
+Regras do jogo Jogada válida, jogada inválida, porta bloqueada, pista coletada, energia
+insuficiente, reinício e conclusão.
+Integração Jogar uma fase manualmente e resolver a mesma fase com solver;
+resultados devem respeitar as mesmas regras.
+===== PAGINA 18 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+18
+15.1. Métricas de desempenho
+Tempo de execução (em milissegundos, quando mensurável).
+Quantidade de comparações e movimentações nos algoritmos de ordenação.
+Quantidade de vértices/estados visitados pela BFS e DFS.
+Tamanho máximo da fila ou pilha durante a busca.
+Altura da AVL e quantidade de rotações realizadas.
+Comprimento do caminho e custo/energia consumida.
+Registrem ambiente de execução, tamanho dos dados e número de repetições.
+Não comparem tempos obtidos em máquinas ou condições muito diferentes sem explicitar a
+limitação. A análise deve combinar complexidade teórica e evidência experimental.
+16. Entregáveis
+Código-fonte completo, organizado em módulos e com instruções para execução.
+Arquivo(s) de entrada com os dados fictícios utilizados nos testes ou rotina reproduzível de geração
+dos dados.
+Jogo executável ou instruções claras para executar. Eu, como a professora avaliadora, devo
+conseguir jogar pelo menos uma fase.
+Modo solver funcional para pelo menos um desafio, com demonstração da busca.
+Relatório técnico em PDF, contendo: narrativa e regras; modelagem de dados/estados; estruturas
+utilizadas; algoritmos; testes; métricas; análise de complexidade; limitações; dificuldades e suas
+decisões.
+Relatório de uso de IAG, conforme seção 14.4.
+Demonstração do jogo em sala, com uma partida manual (porque eu, como a professora avaliadora,
+preciso conseguir jogar) e uma execução do solver.
+16.1. Estrutura sugerida para o relatório técnico
+1. Resumo do jogo e objetivo.
+2. História, fases, regras e condições de vitória.
+3. Modelagem dos dados, do grafo e dos estados.
+4. Arquitetura do software e divisão dos módulos.
+5. Implementação das estruturas de dados.
+6. Implementação e comparação dos algoritmos.
+7. Estratégia e resultados dos testes.
+8. Análise de complexidade e desempenho.
+9. Uso de IAG e curadoria humana.
+10. Dificuldades, limitações, melhorias e conclusão.
+===== PAGINA 19 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+19
+17. Critérios de avaliação
+Critério O que será observado Peso
+Corretude funcional e
+jogabilidade
+O jogo funciona, tem regras claras, feedback,
+reinício e conclusão. A professora, com sua
+limitação em jogos e usabilidade, precisa conseguir
+jogar.
+20
+Estruturas de dados Implementação e uso coerente de vetor/registros,
+pilha, fila e lista ligada. 20
+Algoritmos Bubble, Merge e Quick Sort; BFS e DFS; recursão e
+integração com o solver. 20
+Grafo, estados e AVL Modelagem correta, chave de estado, controle de
+visitados, operações e balanceamento AVL. 20
+Testes e análise técnica Casos de teste, corretude, métricas, complexidade e
+interpretação dos resultados. 15
+Criatividade, narrativa e
+experiência
+Originalidade, diversão, coerência dos enigmas e
+clareza da experiência. 15
+Relatório e curadoria de
+IAG
+Documentação, transparência, validação humana e
+capacidade de explicar decisões. 10
+PRINCÍPIO DE AVALIAÇÃO
+Uma interface visual sofisticada não compensa algoritmos incorretos. Da mesma forma, um código
+tecnicamente correto precisa estar integrado a um jogo compreensível e jogável. A avaliação
+considera tanto a construção computacional quanto a experiência e a capacidade de cada um em
+explicar suas escolhas.
+18. Extensões e bônus (mais 30 pontos)
+Criar um editor de fases para que a professora possa montar novos mapas e enigmas sem alterar o
+código.
+Implementar geração procedural de mapas e conjuntos de pistas, mantendo a possibilidade de
+reprodução por seed.
+Criar níveis de dificuldade com mais vértices, restrições e estados.
+Implementar heurísticas para orientar a busca, comparando com BFS/DFS, sem substituir os
+requisitos obrigatórios.
+Criar visualização animada da fila, pilha, lista ligada, AVL e árvore de busca.
+Criar um modo cooperativo em que duas pessoas resolvem partes diferentes da auditoria.
+===== PAGINA 20 =====
+IPT
+Mestrado Profissional
+Computação Aplicada
+Estruturas de Dados e Análise
+de Algoritmos
+20
+Criar um gerador de enigmas com verificador automático de que existe ao menos uma solução.
+Implementar uma fila de prioridade para priorizar alertas ou evidências.
+19. Checklist de entrega
+* A narrativa é inteiramente fictícia e apartidária.
+* O jogo tem pelo menos cinco fases ou etapas integradas.
+* O modo manual permite jogar e receber feedback.
+* O solver resolve pelo menos um desafio real, explorando estados.
+* Os registros são representados por estrutura própria e armazenados em vetor/array.
+* O embaralhamento pode ser reproduzido por seed.
+* Bubble Sort, Merge Sort e Quick Sort estão implementados e testados.
+* Pilha, fila e lista ligada estão implementadas e utilizadas no jogo.
+* A recursão está implementada e explicada.
+* O grafo está modelado e documentado.
+* BFS e DFS estão implementadas e comparadas.
+* A árvore de busca ou estrutura equivalente de exploração é apresentada.
+* A AVL está implementada e utilizada para busca/inserção de estados ou evidências.
+* Os estados distinguem posição, pistas, portas e demais variáveis relevantes.
+* Os testes incluem casos-limite e integração.
+* O relatório apresenta métricas e análise de complexidade.
+* O uso de IAG foi documentado e validado por você.
+* A professora consegue executar e jogar o projeto.
+20. Reflexão
+O desafio deste EP é transformar conceitos de Estruturas de Dados e Análise de Algoritmos em uma
+experiência que faça sentido, tenha regras, gere curiosidade e seja divertida de jogar.
+A eleição fictícia é apenas o cenário: o verdadeiro desafio é construir um sistema que organize
+informações, explore possibilidades, evite repetições e justifique suas decisões.
+Não procurem começar pelo jogo perfeito. Comecem por um enigma pequeno, façam funcionar,
+testem, entendam o que aconteceu e evoluam. Usem a IAG para ampliar possibilidades, mas
+mantenha com você a autoria, a crítica e a responsabilidade técnica.
+Boa investigação, bom desenvolvimento e bom divertimento!
