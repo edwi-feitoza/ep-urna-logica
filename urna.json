@@ -1,0 +1,8 @@
+{
+  "seed": 2042,
+  "mapa": "oficial",
+  "modo_custodia": "dependencia",
+  "n_registros": 24,
+  "liberar_fases": false,
+  "max_estados": 200000
+}
